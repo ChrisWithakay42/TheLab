@@ -21,7 +21,7 @@ data:
       ingress: false
     providers:
       longhorn:
-        url: https://cwk.longhorn
+        url: http://longhorn-frontend.longhorn-system.svc.cluster.local:80  # used by the longhorn header widget
     maxGroupColumns: 4
     useEqualHeights: true
     cardBlur: md
@@ -46,7 +46,7 @@ data:
       # === INFRASTRUCTURE TAB ===
       # Widget cards get one card per row: at 4 group columns on a 14" that is ~350px
       # per card, enough for four stat blocks on a single line.
-      Hosts:
+      Compute:
         tab: Infrastructure
         style: row
         columns: 1
@@ -62,7 +62,12 @@ data:
         tab: Infrastructure
         style: row
         columns: 1
-      Storage:
+      # Row 2: link cards, two per row
+      Cluster:
+        tab: Infrastructure
+        style: row
+        columns: 2
+      Logs & Alerts:
         tab: Infrastructure
         style: row
         columns: 2
@@ -419,7 +424,7 @@ data:
     # ClusterIPs do not answer ICMP, so in-cluster health URLs must use siteMonitor.
 
     # === INFRASTRUCTURE TAB, ROW 1 (widget cards) ===
-    - Hosts:
+    - Compute:
         - Proxmox VE:
             href: https://192.168.20.30:8006/
             description: Hypervisor Cluster
@@ -440,6 +445,11 @@ data:
               username: "{{HOMEPAGE_VAR_OMV_USER}}"
               password: "{{HOMEPAGE_VAR_OMV_PASS}}"
               method: services.getStatus
+        - MinIO:
+            href: http://192.168.20.20:9001
+            description: S3 Object Storage
+            icon: minio.svg
+            siteMonitor: http://192.168.20.20:9000/minio/health/live
 
     - Network:
         - OPNSense:
@@ -509,24 +519,43 @@ data:
               url: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
               username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
               password: "{{HOMEPAGE_VAR_GRAFANA_API_TOKEN}}"
-        - Graylog:
-            href: http://cwk.graylog/
-            description: Log Management
-            icon: graylog.svg
-            siteMonitor: http://graylog.logging.svc.cluster.local:9000/
+        - Prometheus:
+            href: http://cwk.prometheus/
+            description: Metrics & Scrape Targets
+            icon: prometheus.svg
+            widget:
+              type: prometheus
+              url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
 
     # === INFRASTRUCTURE TAB, ROW 2 (link cards) ===
-    - Storage:
-        - MinIO:
-            href: http://192.168.20.20:9001
-            description: S3 Object Storage
-            icon: minio.svg
-            siteMonitor: http://192.168.20.20:9000/minio/health/live
+    - Cluster:
         - Longhorn:
             href: http://cwk.longhorn/
             description: K8s CSI Block Storage
             icon: longhorn.svg
             siteMonitor: http://longhorn-frontend.longhorn-system.svc.cluster.local:80/
+        - Hubble UI:
+            href: http://cwk.hubble/
+            description: Cilium Network Flows
+            icon: cilium.svg
+            siteMonitor: http://hubble-ui.kube-system.svc.cluster.local:80/
+
+    - Logs & Alerts:
+        - Graylog:
+            href: http://cwk.graylog/
+            description: Log Management
+            icon: graylog.svg
+            siteMonitor: http://graylog.logging.svc.cluster.local:9000/
+        - Loki:
+            href: http://cwk.loki/
+            description: Log Aggregation
+            icon: loki.svg
+            siteMonitor: http://loki.monitoring.svc.cluster.local:3100/ready
+        - Alertmanager:
+            href: http://cwk.alertmanager/
+            description: Alert Routing
+            icon: alertmanager.svg
+            siteMonitor: http://kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local:9093/-/healthy
 
     # === APPS TAB ===
     - Apps:
@@ -539,6 +568,11 @@ data:
             href: http://karakeep.apps.lab42
             description: Bookmark Manager
             icon: karakeep.svg
+            widget:
+              type: karakeep
+              url: http://karakeep.karakeep.svc.cluster.local:80
+              key: "{{HOMEPAGE_VAR_KARAKEEP_KEY}}" # TODO: add to Secrets Manager, external-secret.yaml and deployment.yaml env
+              fields: ["bookmarks", "favorites", "archived"] # half-width card, keep to 3
 
     - Tools:
         - n8n:
@@ -551,6 +585,11 @@ data:
             description: Postgres Admin
             icon: pgadmin.svg
             siteMonitor: http://pgadmin.pgadmin.svc.cluster.local:80/misc/ping
+        - TaskChampion:
+            href: http://cwk.taskchampion/
+            description: Taskwarrior Sync Server
+            icon: mdi-check-all
+            siteMonitor: http://taskchampion-sync-server.taskchampion.svc.cluster.local:8080/
 
     # === SIDEBAR (off-canvas drawer, see custom.css / custom.js; no tab = shown on every tab) ===
     - Sidebar:
@@ -606,3 +645,8 @@ data:
           label: "Cluster"
         nodes:
           show: true
+
+    - longhorn:
+        total: true   # one aggregate storage bar
+        nodes: false  # per-node bars would eat header width
+        labels: true
