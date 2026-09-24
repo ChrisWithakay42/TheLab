@@ -25,33 +25,62 @@ data:
     maxGroupColumns: 4
     useEqualHeights: true
     cardBlur: md
+    fullWidth: true      # no-op on the 14" (viewport < 1536px cap), removes the cap on an external monitor
+    hideErrors: true     # a failing widget no longer renders an error banner that grows the card
+    statusStyle: dot     # ping/siteMonitor badge becomes a dot instead of "123 ms" text
     background:
       image: "http://192.168.20.20:9000/homepage-wallpapers/hacker-hacking-3840x2160-15637.jpeg"
       brightness: 40
       blur: 2
 
+    # Group order on screen = key order here. Tab order = first appearance of each tab name.
     layout:
-      System:
-        style: row
-        columns: 2
-      Network & Security:
-        style: row
-        columns: 2
-      Identity & Access:
-        style: row
-        columns: 2
-      Storage & Data:
-        style: row
-        columns: 2
-      Gateways:
-        style: row
-        columns: 2
-      Observability & Automation:
-        style: row
-        columns: 2
+      # Sidebar MUST stay first. custom.js re-parents this group out of #layout-groups;
+      # when a tab switches, React inserts the new groups before the next sibling it
+      # still believes is there. With the drawer first there is no such sibling, so
+      # nothing throws. A group without `tab:` is shown on every tab.
       Sidebar:
         style: column
         columns: 1
+
+      # === INFRASTRUCTURE TAB ===
+      # Widget cards get one card per row: at 4 group columns on a 14" that is ~350px
+      # per card, enough for four stat blocks on a single line.
+      Hosts:
+        tab: Infrastructure
+        style: row
+        columns: 1
+      Network:
+        tab: Infrastructure
+        style: row
+        columns: 1
+      Access & Edge:
+        tab: Infrastructure
+        style: row
+        columns: 1
+      Observability:
+        tab: Infrastructure
+        style: row
+        columns: 1
+      Storage:
+        tab: Infrastructure
+        style: row
+        columns: 2
+
+      # === APPS TAB ===
+      # Link-only cards, two per row. New service cards go here.
+      Apps:
+        tab: Apps
+        style: row
+        columns: 2
+      Tools:
+        tab: Apps
+        style: row
+        columns: 2
+      Developer:
+        tab: Apps
+      Documentation:
+        tab: Apps
 
   custom.css: |
     /* --- Cyberpunk / Glassmorphism Theme --- */
@@ -81,18 +110,42 @@ data:
       flex: 1 1 auto !important; /* the actual card grid, one level in — grows to fill the panel */
     }
 
+    /* 4 group columns from xl up (3 gaps of 1rem). Homepage's own flex-1 would let
+       a short last row stretch, so widths are pinned instead. */
     @media (min-width: 1280px) {
-      #layout-groups > .services-group:not(.drawer-group) {
-        flex: 0 1 calc((100% - 2rem) / 3) !important;
-        max-width: calc((100% - 2rem) / 3) !important;
+      #layout-groups > .services-group:not(.drawer-group),
+      #layout-groups > .bookmark-group {
+        flex: 0 1 calc((100% - 3rem) / 4) !important;
+        max-width: calc((100% - 3rem) / 4) !important;
       }
     }
 
     @media (min-width: 768px) and (max-width: 1279px) {
-      #layout-groups > .services-group:not(.drawer-group) {
+      #layout-groups > .services-group:not(.drawer-group),
+      #layout-groups > .bookmark-group {
         flex: 0 1 calc((100% - 1rem) / 2) !important;
         max-width: calc((100% - 1rem) / 2) !important;
       }
+    }
+
+    /* Tab bar, same glass as the cards */
+    #myTab {
+      background: var(--glass-bg) !important;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+    }
+
+    #myTab button {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    #myTab button[aria-selected="true"] {
+      background: rgba(0, 220, 130, 0.12) !important;
+      box-shadow: inset 0 0 0 1px var(--accent-glow);
     }
 
     /* Glass Cards */
@@ -128,41 +181,37 @@ data:
       margin-bottom: 0.5rem !important;
     }
 
-    /* Prevent stat labels like "WAN DOWNLOAD" from breaking mid-word
-       (was rendering as "WA" / "N DOWN" on narrow OPNsense-style cards) */
-    .service-block,
-    .widget-stat {
-      word-break: keep-all !important;
-      overflow-wrap: normal !important;
-      white-space: normal !important;
-      min-width: 0;
-    }
-
-    /* --- Stat Grid (fixed) ---
-       Was flex-wrap, which let wrapped multi-word labels (e.g. "FAILED LOGINS (24H)",
-       "TOTAL ALERTS") overlap the row below them on narrow cards. A real CSS grid
-       gives every row of stats its own reserved height instead. */
-    *:has(> .widget-stat) {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      grid-auto-rows: minmax(2.6rem, auto) !important; /* floors every row so a card with short labels can't squeeze a row that needs more room */
-      gap: 0.4rem !important;
-    }
-
-    .widget-stat {
+    /* --- Stat blocks ---
+       Homepage renders widget stats as .service-container (a flex row) holding
+       .service-block items: value div first, label div second. Nothing wraps and
+       nothing overflows: text that doesn't fit is clipped with an ellipsis inside
+       its own block, so a verbose widget can never spill out of its card. */
+    .service-block {
       background-color: rgba(0, 0, 0, 0.4) !important;
       border: 1px solid rgba(255, 255, 255, 0.06) !important;
       border-radius: 5px !important;
-      font-weight: 600 !important;
-      box-sizing: border-box !important;
-      text-align: center !important;
-      padding: 0.35rem 0.4rem !important;
-      position: relative !important;
-      z-index: 1 !important; /* keeps one stat's background from painting over a neighbor's text if rows ever get tight */
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
+      margin: 0.15rem !important;
+      padding: 0.3rem 0.35rem !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
       line-height: 1.15 !important;
+    }
+
+    .service-block > div {
+      max-width: 100%;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    .service-block > div:first-child {
+      font-weight: 600 !important; /* value */
+    }
+
+    .service-block > div:last-child {
+      font-size: 0.6rem !important; /* label */
+      letter-spacing: 0.04em;
+      opacity: 0.75;
     }
 
     html, body {
@@ -182,12 +231,11 @@ data:
         font-size: 0.68rem !important;
         opacity: 0.65;
       }
-      .widget-stat {
+      .service-block {
         padding: 0.15rem 0.3rem !important;
-        font-size: 0.68rem !important;
       }
-      *:has(> .widget-stat) {
-        grid-auto-rows: minmax(2.3rem, auto) !important;
+      .service-block > div:first-child {
+        font-size: 0.74rem !important;
       }
     }
 
@@ -310,7 +358,9 @@ data:
       }, 250);
 
 
-      // === 2. Label Shortening Logic (FIXED) ===
+      // === 2. Label Shortening Logic ===
+      // Safety net only: custom.css already clips labels that don't fit. This keeps
+      // the common long ones readable rather than ellipsised.
       var LABEL_MAP = {
         'wan upload': 'UP',
         'wan download': 'DOWN',
@@ -320,24 +370,20 @@ data:
         'failed logins (24h)': 'FAILED (24H)',
         'logins (24h)': 'LOGINS (24H)',
         'auths (24h)': 'AUTHS (24H)',
-        'dashboards': 'DASH',       // was missing entirely — full word "DASHBOARDS" overflowed the Grafana card
+        'dashboards': 'DASH',
         'data sources': 'SRC',
         'total alerts': 'ALERTS',
         'alerts triggered': 'FIRED'
       };
 
       function shortenLabels() {
-        // Target elements that hold text in Homepage
-        var elements = document.querySelectorAll('div, span, p');
+        // Only the label div of a stat block (.service-block > value, label), so a
+        // bookmark or description that happens to read "memory" is never touched.
+        var elements = document.querySelectorAll('.service-block > div:last-child');
         for (var i = 0; i < elements.length; i++) {
           var el = elements[i];
-          
-          // el.children.length === 0 ensures we only modify the deepest level text wrappers.
-          // This stops us from accidentally deleting sibling stat values or icons.
           if (el.children.length === 0 && el.textContent) {
             var text = el.textContent.trim().toLowerCase();
-            
-            // If the text matches our map, AND it hasn't already been changed
             if (LABEL_MAP[text] && el.textContent !== LABEL_MAP[text]) {
               el.textContent = LABEL_MAP[text];
             }
@@ -345,9 +391,8 @@ data:
         }
       }
 
-      // Instead of an observer (which fights with React), we run a continuous 
-      // 1-second polling interval. It takes effectively 0 processing power 
-      // but ensures slow API fetches from OPNsense are instantly caught.
+      // Polling rather than a MutationObserver (which fights with React). Cheap now
+      // that the selector is scoped to stat labels, and catches slow API fetches.
       setInterval(shortenLabels, 1000);
       shortenLabels(); // Run once immediately
     })();
@@ -369,8 +414,12 @@ data:
               href: https://kubernetes.io/docs/
 
   services.yaml: |
-    # === ROW 1 ===
-    - System:
+    # Group names must match the keys in settings.yaml `layout` exactly.
+    # `siteMonitor` is an HTTP check. `ping` is ICMP and ignores any path, and
+    # ClusterIPs do not answer ICMP, so in-cluster health URLs must use siteMonitor.
+
+    # === INFRASTRUCTURE TAB, ROW 1 (widget cards) ===
+    - Hosts:
         - Proxmox VE:
             href: https://192.168.20.30:8006/
             description: Hypervisor Cluster
@@ -392,7 +441,7 @@ data:
               password: "{{HOMEPAGE_VAR_OMV_PASS}}"
               method: services.getStatus
 
-    - Network & Security:
+    - Network:
         - OPNSense:
             href: https://192.168.10.1
             description: Gateway Firewall
@@ -414,42 +463,7 @@ data:
               site: HomeLab
               username: "{{HOMEPAGE_VAR_UNIFI_USER}}"
               password: "{{HOMEPAGE_VAR_UNIFI_PASS}}"
-
-    - Identity & Access:
-        - Authentik:
-            href: https://auth.lab42.codewithakay.dev
-            description: Identity & SSO Provider
-            icon: authentik.svg
-            widget:
-              type: authentik
-              url: http://authentik-server.authentik.svc.cluster.local:80/
-              key: "{{HOMEPAGE_VAR_AUTHENTIK_KEY}}"
-              version: 2
-        - Netbox:
-            href: http://192.168.30.7
-            description: DCIM & IPAM Source
-            icon: netbox.svg
-            ping: http://192.168.30.7/api/
-
-    # === ROW 2 ===
-    - Storage & Data:
-        - MinIO:
-            href: http://192.168.20.20:9001
-            description: S3 Object Storage
-            icon: minio.svg
-            ping: 102.168.20.20:9000/minio/health/live
-        - Longhorn:
-            href: http://cwk.longhorn/
-            description: K8s CSI Block Storage
-            icon: longhorn.svg
-            ping: http://longhorn-frontend.longhorn-system.svc.cluster.local:80/
-        - pgAdmin:
-            href: http://cwk.pgadmin/
-            description: Postgres Admin
-            icon: pgadmin.svg
-            ping: http://pgadmin.pgadmin.svc.cluster.local:80/misc/ping
-
-    - Gateways:
+              fields: ["uptime", "wan", "lan_users", "wlan_users"] # unifi can show up to 8, cap at 4
         - Pi-hole:
             href: http://192.168.30.5/admin/
             description: DNS & Ad Blocking
@@ -459,6 +473,22 @@ data:
               url: http://192.168.30.5
               version: 6
               key: "{{HOMEPAGE_VAR_PIHOLE_WEBPASSWORD}}"
+        - Netbox:
+            href: http://192.168.30.7
+            description: DCIM & IPAM Source
+            icon: netbox.svg
+            siteMonitor: http://192.168.30.7/api/
+
+    - Access & Edge:
+        - Authentik:
+            href: https://auth.lab42.codewithakay.dev
+            description: Identity & SSO Provider
+            icon: authentik.svg
+            widget:
+              type: authentik
+              url: http://authentik-server.authentik.svc.cluster.local:80/
+              key: "{{HOMEPAGE_VAR_AUTHENTIK_KEY}}"
+              version: 2
         - Cloudflare:
             href: https://dash.cloudflare.com/
             description: Zero Trust Tunnel
@@ -469,37 +499,60 @@ data:
               tunnelid: "{{HOMEPAGE_VAR_CLOUDFLARE_TUNNEL_ID}}"
               key: "{{HOMEPAGE_VAR_CLOUDFLARE_TOKEN}}"
 
-    - Observability & Automation:
+    - Observability:
         - Grafana:
             href: http://grafana.lab42.codewithakay.dev/
             description: Metrics & Dashboards
             icon: grafana.svg
             widget:
               type: grafana
-              url: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80              
+              url: http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
               username: "{{HOMEPAGE_VAR_GRAFANA_USER}}"
               password: "{{HOMEPAGE_VAR_GRAFANA_API_TOKEN}}"
         - Graylog:
             href: http://cwk.graylog/
             description: Log Management
             icon: graylog.svg
-            ping: http://graylog.logging.svc.cluster.local:9000/
-        - n8n:
-            href: http://cwk.n8n/
-            description: Workflow Automation
-            icon: n8n.svg
-            ping: http://n8n.n8n.svc.cluster.local:5678/healthz
+            siteMonitor: http://graylog.logging.svc.cluster.local:9000/
+
+    # === INFRASTRUCTURE TAB, ROW 2 (link cards) ===
+    - Storage:
+        - MinIO:
+            href: http://192.168.20.20:9001
+            description: S3 Object Storage
+            icon: minio.svg
+            siteMonitor: http://192.168.20.20:9000/minio/health/live
+        - Longhorn:
+            href: http://cwk.longhorn/
+            description: K8s CSI Block Storage
+            icon: longhorn.svg
+            siteMonitor: http://longhorn-frontend.longhorn-system.svc.cluster.local:80/
+
+    # === APPS TAB ===
     - Apps:
         - Wallabag:
             href: http://cwk.wallabag
             description: Archival & Reading
             icon: wallabag.svg
-            ping: http://wallabag.wallabag.svc.cluster.local:80/
+            siteMonitor: http://wallabag.wallabag.svc.cluster.local:80/
         - Karakeep:
             href: http://karakeep.apps.lab42
+            description: Bookmark Manager
             icon: karakeep.svg
 
-    # === SIDEBAR (off-canvas drawer, see custom.css / custom.js) ===
+    - Tools:
+        - n8n:
+            href: http://cwk.n8n/
+            description: Workflow Automation
+            icon: n8n.svg
+            siteMonitor: http://n8n.n8n.svc.cluster.local:5678/healthz
+        - pgAdmin:
+            href: http://cwk.pgadmin/
+            description: Postgres Admin
+            icon: pgadmin.svg
+            siteMonitor: http://pgadmin.pgadmin.svc.cluster.local:80/misc/ping
+
+    # === SIDEBAR (off-canvas drawer, see custom.css / custom.js; no tab = shown on every tab) ===
     - Sidebar:
         - Calendar:
             icon: mdi-calendar
