@@ -82,10 +82,30 @@ data:
         tab: Apps
         style: row
         columns: 2
+      AI:
+        tab: Apps
+        style: row
+        columns: 2
+      Cloud:
+        tab: Apps
+        style: row
+        columns: 2
+
+      # === BOOKMARK ROWS ===
+      # No `tab:` so they show on every tab; last in this list so they render at the
+      # bottom. style: row + columns makes each group a full-width strip of links.
       Developer:
-        tab: Apps
+        style: row
+        columns: 6
+      Cloud Consoles:
+        style: row
+        columns: 6
+      AI Tools:
+        style: row
+        columns: 6
       Documentation:
-        tab: Apps
+        style: row
+        columns: 6
 
   custom.css: |
     /* --- Cyberpunk / Glassmorphism Theme --- */
@@ -118,19 +138,23 @@ data:
     /* 4 group columns from xl up (3 gaps of 1rem). Homepage's own flex-1 would let
        a short last row stretch, so widths are pinned instead. */
     @media (min-width: 1280px) {
-      #layout-groups > .services-group:not(.drawer-group),
-      #layout-groups > .bookmark-group {
+      #layout-groups > .services-group:not(.drawer-group) {
         flex: 0 1 calc((100% - 3rem) / 4) !important;
         max-width: calc((100% - 3rem) / 4) !important;
       }
     }
 
     @media (min-width: 768px) and (max-width: 1279px) {
-      #layout-groups > .services-group:not(.drawer-group),
-      #layout-groups > .bookmark-group {
+      #layout-groups > .services-group:not(.drawer-group) {
         flex: 0 1 calc((100% - 1rem) / 2) !important;
         max-width: calc((100% - 1rem) / 2) !important;
       }
+    }
+
+    /* Bookmark groups: one full-width row each, always after the service groups */
+    #layout-groups > .bookmark-group {
+      flex: 1 1 100% !important;
+      max-width: 100% !important;
     }
 
     /* Tab bar, same glass as the cards */
@@ -410,6 +434,32 @@ data:
         - GitHub:
             - abbr: GH
               href: https://github.com/
+    - Cloud Consoles:
+        - Cost Explorer:
+            - abbr: CE
+              href: https://eu-central-1.console.aws.amazon.com/costmanagement/home#/cost-explorer
+        - Secrets Manager:
+            - abbr: SM
+              href: https://eu-central-1.console.aws.amazon.com/secretsmanager/listsecrets
+        - AWS Health:
+            - abbr: AH
+              href: https://health.aws.amazon.com/health/status
+        - Azure Cost:
+            - abbr: AC
+              href: https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/overview
+    - AI Tools:
+        - Claude:
+            - abbr: CL
+              href: https://claude.ai/
+        - Anthropic Console:
+            - abbr: AN
+              href: https://console.anthropic.com/
+        - OpenCode Docs:
+            - abbr: OC
+              href: https://opencode.ai/docs/
+        - Ollama Library:
+            - abbr: OL
+              href: https://ollama.com/library
     - Documentation:
         - Homepage:
             - abbr: HP
@@ -590,6 +640,65 @@ data:
             description: Taskwarrior Sync Server
             icon: mdi-check-all
             siteMonitor: http://taskchampion-sync-server.taskchampion.svc.cluster.local:8080/
+
+    # TODO: replace AI_HOST with the IP/hostname of the box running these.
+    - AI:
+        - OpenCode Server:
+            href: http://AI_HOST:4096/doc
+            description: Headless Agent API
+            icon: mdi-console-line
+            widget:
+              type: customapi
+              url: http://AI_HOST:4096/global/health
+              # username: opencode                              # only if OPENCODE_SERVER_PASSWORD is set
+              # password: "{{HOMEPAGE_VAR_OPENCODE_PASSWORD}}"
+              refreshInterval: 30000
+              mappings:
+                - field: healthy
+                  label: Status
+                  format: text
+                  remap:
+                    - value: true
+                      to: Online
+                    - any: true
+                      to: Offline
+                - field: version
+                  label: Version
+                  format: text
+        - Ollama:
+            href: http://AI_HOST:11434
+            description: Local LLM Runtime
+            icon: ollama.svg
+            widget:
+              type: customapi
+              url: http://AI_HOST:11434/api/tags
+              refreshInterval: 60000
+              mappings:
+                - field: models
+                  label: Models
+                  format: size # number of entries in the models array
+        - Open WebUI:
+            href: http://AI_HOST:8080
+            description: LLM Chat Frontend
+            icon: open-webui.svg
+            siteMonitor: http://AI_HOST:8080/health
+
+    - Cloud:
+        - AWS:
+            href: https://eu-central-1.console.aws.amazon.com/console/home
+            description: Console (eu-central-1)
+            icon: aws.svg
+            widget:
+              type: customapi
+              url: https://health.aws.amazon.com/public/currentevents # public JSON array of open AWS incidents
+              refreshInterval: 300000
+              mappings:
+                - label: Open Incidents
+                  format: size # no field = count the top-level array
+        - Azure:
+            href: https://portal.azure.com/
+            description: Portal
+            icon: azure.svg
 
     # === SIDEBAR (off-canvas drawer, see custom.css / custom.js; no tab = shown on every tab) ===
     - Sidebar:
