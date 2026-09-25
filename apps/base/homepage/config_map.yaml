@@ -437,10 +437,10 @@ data:
     - Cloud Consoles:
         - Cost Explorer:
             - abbr: CE
-              href: https://eu-central-1.console.aws.amazon.com/costmanagement/home#/cost-explorer
+              href: https://eu-west-2.console.aws.amazon.com/costmanagement/home#/cost-explorer
         - Secrets Manager:
             - abbr: SM
-              href: https://eu-central-1.console.aws.amazon.com/secretsmanager/listsecrets
+              href: https://eu-west-2.console.aws.amazon.com/secretsmanager/listsecrets
         - AWS Health:
             - abbr: AH
               href: https://health.aws.amazon.com/health/status
@@ -677,16 +677,11 @@ data:
                 - field: models
                   label: Models
                   format: size # number of entries in the models array
-        - Open WebUI:
-            href: http://AI_HOST:8080
-            description: LLM Chat Frontend
-            icon: open-webui.svg
-            siteMonitor: http://AI_HOST:8080/health
 
     - Cloud:
         - AWS:
-            href: https://eu-central-1.console.aws.amazon.com/console/home
-            description: Console (eu-central-1)
+            href: https://eu-west-2.console.aws.amazon.com/console/home
+            description: Console (eu-west-2)
             icon: aws.svg
             widget:
               type: customapi
