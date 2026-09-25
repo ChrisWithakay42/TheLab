@@ -538,6 +538,11 @@ data:
             description: DCIM & IPAM Source
             icon: netbox.svg
             siteMonitor: http://192.168.30.7/api/
+        - EVE-NG:
+            href: http://192.168.10.50/
+            description: Network Emulation Lab
+            icon: mdi-lan
+            siteMonitor: http://192.168.10.50/
 
     - Access & Edge:
         - Authentik:
