@@ -682,6 +682,11 @@ data:
                 - field: models
                   label: Models
                   format: size # number of entries in the models array
+        - Paperclip:
+            href: http://AI_HOST:3100/
+            description: AI Agent Orchestration
+            icon: mdi-paperclip
+            siteMonitor: http://AI_HOST:3100/
 
     - Cloud:
         - AWS:
