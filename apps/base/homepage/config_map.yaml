@@ -686,7 +686,7 @@ data:
             href: http://192.168.30.8:3100/
             description: AI Agent Orchestration
             icon: mdi-paperclip
-            siteMonitor: http://AI_HOST:3100/
+            siteMonitor: http://192.168.30.8:3100/
 
     - Cloud:
         - AWS:
