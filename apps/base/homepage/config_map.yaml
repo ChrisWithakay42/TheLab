@@ -683,7 +683,7 @@ data:
                   label: Models
                   format: size # number of entries in the models array
         - Paperclip:
-            href: http://AI_HOST:3100/
+            href: http://192.168.30.8:3100/
             description: AI Agent Orchestration
             icon: mdi-paperclip
             siteMonitor: http://AI_HOST:3100/
