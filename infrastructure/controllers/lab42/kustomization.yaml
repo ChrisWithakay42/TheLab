@@ -4,6 +4,7 @@ resources:
   - ./cert-manager
   # - ./cilium
   - ./cloudflared
+  - ./cloudnative-pg
   - ./external-dns
   - ./external-secrets
   - ./longhorn
