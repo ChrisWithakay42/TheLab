@@ -103,6 +103,11 @@ spec:
                 secretKeyRef:
                   name: homepage-secret
                   key: GRAFANA_API_TOKEN
+            - name: HOMEPAGE_VAR_KARAKEEP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: homepage-secret
+                  key: KARAKEEP_KEY
 
           ports:
             - name: http

@@ -621,7 +621,7 @@ data:
             widget:
               type: karakeep
               url: http://karakeep.karakeep.svc.cluster.local:80
-              key: "{{HOMEPAGE_VAR_KARAKEEP_KEY}}" # TODO: add to Secrets Manager, external-secret.yaml and deployment.yaml env
+              key: "{{HOMEPAGE_VAR_KARAKEEP_KEY}}" # TODO: add KARAKEEP_KEY to Secrets Manager under homelab/kubernetes/homepage
               fields: ["bookmarks", "favorites", "archived"] # half-width card, keep to 3
 
     - Tools:
@@ -686,7 +686,7 @@ data:
             href: http://192.168.30.8:3100/
             description: AI Agent Orchestration
             icon: mdi-paperclip
-            siteMonitor: http://192.168.30.8:3100/
+            siteMonitor: http://192.168.60.5:3100/
 
     - Cloud:
         - AWS:
@@ -732,6 +732,25 @@ data:
                 - field: daily.temperature_2m_max.0
                   label: temperature.max
                   format: text
+        - Karakeep:
+            icon: karakeep.svg
+            href: http://karakeep.apps.lab42/dashboard/bookmarks
+            widget:
+              # The native `karakeep` widget only renders counts (see the Apps card);
+              # customapi + dynamic-list renders the bookmarks themselves.
+              type: customapi
+              url: http://karakeep.karakeep.svc.cluster.local:80/api/v1/bookmarks?archived=false&limit=8
+              refreshInterval: 300000
+              headers:
+                Authorization: "Bearer {{HOMEPAGE_VAR_KARAKEEP_KEY}}"
+              display: dynamic-list
+              mappings:
+                items: bookmarks
+                name: content.title # crawled title; the top-level `title` is null unless set by hand
+                label: createdAt
+                format: relativeDate # renders the label column as "3 days ago"
+                limit: 8
+                target: http://karakeep.apps.lab42/dashboard/preview/{id}
 
   widgets.yaml: |
     - search:
