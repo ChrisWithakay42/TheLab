@@ -1,0 +1,12 @@
+# The cwk apps no longer ship their own Namespace, so CI can't relabel it.
+# Pod Security is set here instead. Never prune: deleting it deletes the apps.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cwk
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
