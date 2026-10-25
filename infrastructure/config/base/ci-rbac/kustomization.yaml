@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - cwk-namespace.yaml
   - ci-jobs.yaml
+  - ci-jobs-cwk.yaml
   - ci-deploy.yaml
   - registry-pull-secrets.yaml
