@@ -614,6 +614,11 @@ data:
             description: Archival & Reading
             icon: wallabag.svg
             siteMonitor: http://wallabag.wallabag.svc.cluster.local:80/
+        - CommaFeed:
+            href: http://cwk.commafeed
+            description: RSS Reader
+            icon: commafeed.svg
+            siteMonitor: http://commafeed.commafeed.svc.cluster.local:80/
         - Karakeep:
             href: http://karakeep.apps.lab42
             description: Bookmark Manager

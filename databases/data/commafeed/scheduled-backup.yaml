@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: commafeed-pg-daily
+  namespace: commafeed-db
+spec:
+  schedule: "0 0 4 * * *" # six fields, seconds first: 04:00 daily, staggered after paperless (03:30)
+  backupOwnerReference: self
+  immediate: true # take the first base backup as soon as the cluster is up
+  cluster:
+    name: commafeed-pg
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
