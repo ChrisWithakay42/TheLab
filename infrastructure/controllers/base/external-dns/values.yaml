@@ -20,4 +20,3 @@ env:
       secretKeyRef:
         name: cloudflare-dns-api-token
         key: cloudflare-dns-api-token
-
