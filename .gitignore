@@ -23,3 +23,7 @@ deploy/crds
 !cluster/**
 # Always ignore the master age.key
 admin/age.key
+
+# Never commit database dumps
+*.dump
+*.sql
