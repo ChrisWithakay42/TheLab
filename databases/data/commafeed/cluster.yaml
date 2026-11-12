@@ -1,0 +1,58 @@
+# CloudNativePG cluster for commafeed. Greenfield: no legacy Deployment to import
+# from, so bootstrap is a plain initdb and the app's DB settings point at the
+# operator-managed read-write Service, commafeed-pg-rw.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: commafeed-pg
+  namespace: commafeed-db
+spec:
+  instances: 1 # 2 gives failover at the cost of a second Longhorn volume
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11-202609210816-system-bookworm
+  primaryUpdateStrategy: unsupervised
+  priorityClassName: application-high
+
+  storage:
+    size: 1Gi # feeds and entries live here; the app has no PVC of its own
+    storageClass: longhorn # Longhorn's recurring jobs (group: default) also back this volume up
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "50m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+  postgresql:
+    parameters:
+      shared_buffers: "64MB"
+      max_connections: "50"
+      work_mem: "2MB"
+
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: node-type
+                operator: In
+                values:
+                  - vm
+
+  monitoring:
+    enablePodMonitor: true
+
+  bootstrap:
+    initdb:
+      database: commafeed # hard-coded: also in the app's JDBC URL, POSTGRES_DB is unused
+      owner: commafeed # must equal POSTGRES_USER in the owner secret
+      secret:
+        name: commafeed-pg-owner # kubernetes.io/basic-auth, see owner-secret.yaml
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: commafeed-pg-backups

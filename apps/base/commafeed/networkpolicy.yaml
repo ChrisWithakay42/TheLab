@@ -1,0 +1,61 @@
+# An RSS reader fetches arbitrary URLs and follows redirects, so keep it from
+# reaching anything internal: egress is limited to DNS, its own database and the
+# public internet on 80/443. Cilium ingress traffic matches the `ingress` entity,
+# not a namespaceSelector, so ingress-nginx style rules would not apply here.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: commafeed
+  namespace: commafeed
+spec:
+  endpointSelector:
+    matchLabels:
+      app: commafeed
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
+    # homepage's siteMonitor probes the Service from inside the cluster
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: homepage
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: commafeed-db
+            cnpg.io/cluster: commafeed-pg
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

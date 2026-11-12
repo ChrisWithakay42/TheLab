@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: commafeed
+  namespace: commafeed
+  labels:
+    app: commafeed
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # single replica; avoids two instances fetching feeds at once
+  selector:
+    matchLabels:
+      app: commafeed
+  template:
+    metadata:
+      labels:
+        app: commafeed
+    spec:
+      automountServiceAccountToken: false # no Kubernetes API access needed
+      # JVM app, keep it off the Pis where possible
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+              - key: node-type
+                operator: In
+                values:
+                - vm
+      # The image has no USER (runs as root); tested locally as 1000 with a
+      # read-only root filesystem, it only needs a writable /tmp.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: commafeed
+          image: athou/commafeed:7.4.1-postgresql-jvm
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "768Mi"
+              cpu: "1000m"
+          env:
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: "jdbc:postgresql://commafeed-pg-rw.commafeed-db.svc.cluster.local:5432/commafeed" # CNPG read-write Service
+            # Anyone on the LAN could otherwise sign up
+            - name: COMMAFEED_USERS_ALLOW_REGISTRATIONS
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: commafeed-secret
+          ports:
+            - containerPort: 8082
+              name: http
+          # First boot runs the schema migrations on a JVM, so allow a few minutes.
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
