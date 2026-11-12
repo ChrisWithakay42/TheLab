@@ -8,3 +8,4 @@ resources:
   - ./unifi
   - ./wallabag
   - ./authentik
+  - ./paperless
