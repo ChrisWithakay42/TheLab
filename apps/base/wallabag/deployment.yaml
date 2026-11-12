@@ -4,7 +4,7 @@ metadata:
   name: wallabag
   namespace: wallabag
 spec:
-  replicas: 0 # stopped for the CNPG cutover; set back to 1 in the repoint commit
+  replicas: 1
   strategy:
     type: Recreate 
   selector:
