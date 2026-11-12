@@ -7,9 +7,9 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - service.yaml
-  # --- CloudNativePG: enable at cutover, with the app scaled to 0 (see cluster.yaml) ---
-  # - owner-secret.yaml
-  # - backup-secret.yaml
-  # - objectstore.yaml
-  # - cluster.yaml
-  # - scheduled-backup.yaml
+  # --- CloudNativePG: enabled with the app scaled to 0 (see cluster.yaml) ---
+  - owner-secret.yaml
+  - backup-secret.yaml
+  - objectstore.yaml
+  - cluster.yaml
+  - scheduled-backup.yaml
