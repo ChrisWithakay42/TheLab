@@ -1,0 +1,78 @@
+# CloudNativePG cluster replacing the hand-rolled postgres:15 Deployment.
+#
+# MIGRATION: on first creation this imports the existing database from the legacy
+# Service over the network (pg_dump/pg_restore, offline, PG 15 -> 17). Scale the
+# app to 0 BEFORE enabling this in kustomization.yaml, or writes made during the
+# import are lost. After cutover the bootstrap/externalClusters blocks are inert
+# (only read at creation) and can be deleted together with the legacy manifests.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: n8n-pg
+  namespace: n8n-db
+spec:
+  instances: 1 # matches today's footprint; 2 gives failover at the cost of a second Longhorn volume
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11-202609210816-system-bookworm
+  primaryUpdateStrategy: unsupervised
+  priorityClassName: application-high
+
+  storage:
+    size: 5Gi
+    storageClass: longhorn # Longhorn's recurring jobs (group: default) also back this volume up
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "1000m"
+
+  postgresql:
+    parameters:
+      shared_buffers: "128MB"
+      max_connections: "100"
+      work_mem: "4MB"
+
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: node-type
+                operator: In
+                values:
+                  - vm
+
+  monitoring:
+    enablePodMonitor: true
+
+  bootstrap:
+    initdb:
+      database: n8n-postgres-db
+      owner: n8n-postgres-user
+      secret:
+        name: n8n-pg-owner # kubernetes.io/basic-auth, see owner-secret.yaml
+      import:
+        type: microservice
+        databases:
+          - n8n-postgres-db
+        source:
+          externalCluster: legacy-postgres
+
+  externalClusters:
+    - name: legacy-postgres
+      connectionParameters:
+        host: postgres.n8n-db.svc.cluster.local
+        user: n8n-postgres-user # POSTGRES_USER of the official image is a superuser, so it can pg_dump
+        dbname: n8n-postgres-db
+      password:
+        name: postgres-secret
+        key: POSTGRES_PASSWORD
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: n8n-pg-backups

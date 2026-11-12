@@ -1,0 +1,23 @@
+# Barman object store: base backups + continuous WAL archive, i.e. point-in-time
+# recovery. barman writes under <destinationPath>/<cluster name>/ automatically.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: wallabag-pg-backups
+  namespace: wallabag-db
+spec:
+  retentionPolicy: "30d"
+  configuration:
+    destinationPath: s3://longhorn-backup/cnpg/
+    endpointURL: http://192.168.20.20:9000 # local S3 (MinIO): the Longhorn key pair belongs to it; path-style, matching Longhorn's VIRTUAL_HOSTED_STYLE=false
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-s3
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-s3
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
