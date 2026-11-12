@@ -1,10 +1,6 @@
-# CloudNativePG cluster replacing the hand-rolled postgres:15 Deployment.
-#
-# MIGRATION: on first creation this imports the existing database from the legacy
-# Service over the network (pg_dump/pg_restore, offline, PG 15 -> 17). Scale the
-# app to 0 BEFORE enabling this in kustomization.yaml, or writes made during the
-# import are lost. After cutover the bootstrap/externalClusters blocks are inert
-# (only read at creation) and can be deleted together with the legacy manifests.
+# CloudNativePG cluster for n8n. Migrated from a hand-rolled postgres:15 Deployment
+# on 2026-11-12 (microservice import, PG 15 -> 17). The database name and owner below
+# must match POSTGRES_USER/DB in the n8n-v2 secret.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -56,22 +52,7 @@ spec:
       localeCType: en_US.utf8
       secret:
         name: n8n-pg-owner # kubernetes.io/basic-auth, see owner-secret.yaml
-      import:
-        type: microservice
-        databases:
-          - n8n-postgres-db
-        source:
-          externalCluster: legacy-postgres
 
-  externalClusters:
-    - name: legacy-postgres
-      connectionParameters:
-        host: postgres.n8n-db.svc.cluster.local
-        user: n8n-postgres-user # POSTGRES_USER of the official image is a superuser, so it can pg_dump
-        dbname: n8n-postgres-db
-      password:
-        name: postgres-secret
-        key: POSTGRES_PASSWORD
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
