@@ -6,7 +6,7 @@ metadata:
   labels:
     app: n8n
 spec:
-  replicas: 0 # stopped for the CNPG cutover; set back to 1 in the repoint commit
+  replicas: 1
   selector:
     matchLabels:
       app: n8n
