@@ -6,7 +6,7 @@ metadata:
   labels:
     app: postgres
 spec:
-  replicas: 1
+  replicas: 0 # frozen after the CNPG import was verified; volume kept (Retain) until it is removed
   strategy:
     type: Recreate # Ensure only 1 pod can write to the disk at a time
   selector:
