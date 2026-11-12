@@ -52,6 +52,8 @@ spec:
     initdb:
       database: wallabag
       owner: wallabag
+      localeCollate: en_US.utf8 # match the legacy postgres:15 image so sort order is unchanged
+      localeCType: en_US.utf8
       secret:
         name: wallabag-pg-owner # kubernetes.io/basic-auth, see owner-secret.yaml
       import:
