@@ -619,6 +619,11 @@ data:
             description: RSS Reader
             icon: commafeed.svg
             siteMonitor: http://commafeed.commafeed.svc.cluster.local:80/
+        - Paperless:
+            href: http://cwk.paperless
+            description: Document Management
+            icon: paperless-ngx.svg
+            siteMonitor: http://paperless.paperless.svc.cluster.local:80/
         - Karakeep:
             href: http://karakeep.apps.lab42
             description: Bookmark Manager
