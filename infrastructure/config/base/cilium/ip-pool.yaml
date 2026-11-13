@@ -5,7 +5,7 @@ metadata:
 spec:
   blocks:
     - start: "192.168.40.5"
-      stop: "192.168.40.10"
+      stop: "192.168.40.9"  # .10 = pi-control-0 / k8sServiceHost, never hand it out
   allowFirstLastIPs: "No"
   serviceSelector:
     matchExpressions:
