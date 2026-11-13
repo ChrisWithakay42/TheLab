@@ -1,0 +1,51 @@
+# CNPG clusters for pgAdmin. No passwords here: pgAdmin asks once and can save
+# them. pgAdmin only reads this file when the data volume is first created, so
+# for an existing volume load it by hand:
+#   kubectl -n pgadmin exec deploy/pgadmin -- /venv/bin/python /pgadmin4/setup.py load-servers /pgadmin4/servers.json --user <PGADMIN_DEFAULT_EMAIL>
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pgadmin-servers
+  namespace: pgadmin
+data:
+  servers.json: |
+    {
+        "Servers": {
+            "1": {
+                "Name": "paperless (CNPG)",
+                "Group": "CNPG",
+                "Host": "paperless-pg-rw.paperless-db.svc.cluster.local",
+                "Port": 5432,
+                "MaintenanceDB": "paperless",
+                "Username": "paperless",
+                "SSLMode": "prefer"
+            },
+            "2": {
+                "Name": "commafeed (CNPG)",
+                "Group": "CNPG",
+                "Host": "commafeed-pg-rw.commafeed-db.svc.cluster.local",
+                "Port": 5432,
+                "MaintenanceDB": "commafeed",
+                "Username": "commafeed",
+                "SSLMode": "prefer"
+            },
+            "3": {
+                "Name": "wallabag (CNPG)",
+                "Group": "CNPG",
+                "Host": "wallabag-pg-rw.wallabag-db.svc.cluster.local",
+                "Port": 5432,
+                "MaintenanceDB": "wallabag",
+                "Username": "wallabag",
+                "SSLMode": "prefer"
+            },
+            "4": {
+                "Name": "n8n (CNPG)",
+                "Group": "CNPG",
+                "Host": "n8n-pg-rw.n8n-db.svc.cluster.local",
+                "Port": 5432,
+                "MaintenanceDB": "n8n-postgres-db",
+                "Username": "n8n-postgres-user",
+                "SSLMode": "prefer"
+            }
+        }
+    }
