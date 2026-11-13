@@ -524,15 +524,6 @@ data:
               username: "{{HOMEPAGE_VAR_UNIFI_USER}}"
               password: "{{HOMEPAGE_VAR_UNIFI_PASS}}"
               fields: ["uptime", "wan", "lan_users", "wlan_users"] # unifi can show up to 8, cap at 4
-        - Pi-hole:
-            href: http://192.168.30.5/admin/
-            description: DNS & Ad Blocking
-            icon: pi-hole.svg
-            widget:
-              type: pihole
-              url: http://192.168.30.5
-              version: 6
-              key: "{{HOMEPAGE_VAR_PIHOLE_WEBPASSWORD}}"
         - Netbox:
             href: http://192.168.30.7
             description: DCIM & IPAM Source
