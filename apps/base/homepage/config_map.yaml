@@ -502,6 +502,17 @@ data:
             siteMonitor: http://192.168.20.20:9000/minio/health/live
 
     - Network:
+        - OPNSense:
+            href: https://192.168.10.1
+            description: Gateway Firewall
+            icon: opnsense.svg
+            widget:
+              type: opnsense
+              url: https://192.168.10.1
+              username: "{{HOMEPAGE_VAR_OPNSENSE_KEY}}"
+              password: "{{HOMEPAGE_VAR_OPNSENSE_SECRET}}"
+              verifySsl: false
+              fields: ["cpu", "memory", "wanUpload", "wanDownload"]
         - Unifi:
             href: https://192.168.30.10:8443/
             description: Network Controller

@@ -38,6 +38,16 @@ spec:
                 secretKeyRef:
                   name: homepage-secret
                   key: PVE_PASS
+            - name: HOMEPAGE_VAR_OPNSENSE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: homepage-secret
+                  key: OPNSENSE_KEY
+            - name: HOMEPAGE_VAR_OPNSENSE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: homepage-secret
+                  key: OPNSENSE_SECRET
             - name: HOMEPAGE_VAR_OMV_USER
               valueFrom:
                 secretKeyRef:
