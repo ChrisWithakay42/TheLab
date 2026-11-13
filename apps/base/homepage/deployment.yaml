@@ -28,11 +28,6 @@ spec:
           env:
             - name: HOMEPAGE_ALLOWED_HOSTS
               value: "cwk.homepage,localhost,homepage.homepage.svc.cluster.local" 
-            - name: HOMEPAGE_VAR_PIHOLE_WEBPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: homepage-secret
-                  key: PIHOLE_WEBPASSWORD
             - name: HOMEPAGE_VAR_PVE_USER
               valueFrom:
                 secretKeyRef:
