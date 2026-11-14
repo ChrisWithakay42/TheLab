@@ -4,7 +4,6 @@ resources:
   # - ./graylog-mongo
   # - ./graylog-opensearch
   - ./n8n
-  # - ./unifi # retired: network app moving off-cluster; objects and volumes kept, unreconciled
   - ./wallabag
   - ./authentik
   - ./paperless

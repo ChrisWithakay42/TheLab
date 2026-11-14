@@ -5,7 +5,6 @@ resources:
   - ./karakeep
   - ./n8n
   - ./pgadmin
-  # - ./unifi # retired: network app moving off-cluster; objects and volumes kept, unreconciled
   - ./wallabag
   - ./authentik
   - ./paperless
