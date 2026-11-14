@@ -503,12 +503,12 @@ data:
 
     - Network:
         - OPNSense:
-            href: https://192.168.50.1
+            href: https://10.20.50.1
             description: Gateway Firewall
             icon: opnsense.svg
             widget:
               type: opnsense
-              url: https://192.168.50.1  # Vault GUI/API listens on ADM + break-glass only; K8S nodes allowed to 50.1:443 by a dedicated firewall rule
+              url: https://10.20.50.1  # Vault GUI/API listens on ADM + break-glass only; NODES allowed to 10.20.50.1:443 by a dedicated firewall rule (ADM re-addressed 2026-11-14)
               username: "{{HOMEPAGE_VAR_OPNSENSE_KEY}}"
               password: "{{HOMEPAGE_VAR_OPNSENSE_SECRET}}"
               verifySsl: false
