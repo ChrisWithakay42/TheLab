@@ -35,21 +35,3 @@ spec:
           peerConfigRef:
             name: "opnsense-peer-config"
 
----
-# Advertisement (Matches your specific service)
-apiVersion: "cilium.io/v2"
-kind: CiliumBGPAdvertisement
-metadata:
-  name: unifi-ad
-  labels:
-    bgp-advertisement: "opnsense"
-spec:
-  advertisements:
-    - advertisementType: "Service"
-      service:
-        addresses:
-          - LoadBalancerIP
-      selector:
-        matchLabels:
-          io.cilium/network: mgmt
-          io.kubernetes.service.namespace: unifi

@@ -10,15 +10,3 @@ spec:
   serviceSelector:
     matchExpressions:
       - {key: io.cilium/network, operator: NotIn, values: [mgmt]}
----
-apiVersion: "cilium.io/v2"
-kind: CiliumLoadBalancerIPPool
-metadata:
-  name: unifi-mgmt-pool
-spec:
-  blocks:
-    - start: "192.168.30.10"
-      stop: "192.168.30.10"
-  serviceSelector:
-    matchLabels:
-      io.cilium/network: mgmt
