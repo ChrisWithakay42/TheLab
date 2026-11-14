@@ -34,4 +34,3 @@ spec:
           peerASN: 64512
           peerConfigRef:
             name: "opnsense-peer-config"
-
