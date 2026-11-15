@@ -13,7 +13,7 @@ spec:
   priorityClassName: application-high
 
   storage:
-    size: 2Gi # metadata only; the documents themselves live on the app's media PVC
+    size: 4Gi # metadata only; the documents themselves live on the app's media PVC
     storageClass: longhorn # Longhorn's recurring jobs (group: default) also back this volume up
 
   resources:
