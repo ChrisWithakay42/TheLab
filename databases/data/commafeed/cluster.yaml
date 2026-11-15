@@ -13,7 +13,7 @@ spec:
   priorityClassName: application-high
 
   storage:
-    size: 1Gi # feeds and entries live here; the app has no PVC of its own
+    size: 3Gi # feeds and entries live here; the app has no PVC of its own
     storageClass: longhorn # Longhorn's recurring jobs (group: default) also back this volume up
 
   resources:
