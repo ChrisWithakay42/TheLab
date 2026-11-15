@@ -30,5 +30,5 @@ spec:
       replicaSoftAntiAffinity: true
       storageMinimalAvailablePercentage: 15
       storageOverProvisioningPercentage: 150
-      backupTarget: "s3://longhorn-backup@eu-central-1/"
+      backupTarget: "s3://longhorn@eu-central-1/"
       backupTargetCredentialSecret: "longhorn-backup-target-secret"

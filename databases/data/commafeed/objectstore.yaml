@@ -8,8 +8,11 @@ metadata:
 spec:
   retentionPolicy: "30d"
   configuration:
-    destinationPath: s3://longhorn-backup/cnpg/
-    endpointURL: http://192.168.20.20:9000 # local S3 (MinIO): the Longhorn key pair belongs to it; path-style, matching Longhorn's VIRTUAL_HOSTED_STYLE=false
+    destinationPath: s3://cnpg-commafeed/
+    endpointURL: https://s3.infra.internal
+    endpointCA:
+      name: cnpg-backup-s3
+      key: CA_CERT
     s3Credentials:
       accessKeyId:
         name: cnpg-backup-s3
