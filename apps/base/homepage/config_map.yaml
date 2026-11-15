@@ -514,10 +514,18 @@ data:
               verifySsl: false
               fields: ["cpu", "memory", "wanUpload", "wanDownload"]
         - Netbox:
-            href: http://192.168.30.7
+            href: https://netbox.infra.internal
             description: DCIM & IPAM Source
             icon: netbox.svg
-            siteMonitor: http://192.168.30.7/api/
+            siteMonitor: https://netbox.infra.internal/login/
+        - UniFi:
+            href: https://hermes.infra.internal:11443
+            description: UniFi OS (Hermes)
+            icon: unifi.svg
+            # widget:  # needs a view-only account and a firewall rule to Hermes:11443
+            #   type: unifi
+            #   url: https://hermes.infra.internal:11443
+            #   key: "{{HOMEPAGE_VAR_UNIFI_KEY}}"
 
     - Access & Edge:
         - Authentik:
@@ -615,6 +623,15 @@ data:
               fields: ["bookmarks", "favorites", "archived"] # half-width card, keep to 3
 
     - Tools:
+        - Forgejo:
+            href: https://git.infra.internal
+            description: Git (atlas)
+            icon: forgejo.svg
+            siteMonitor: https://git.infra.internal/api/healthz
+            # widget:  # needs an API token
+            #   type: gitea
+            #   url: https://git.infra.internal
+            #   key: "{{HOMEPAGE_VAR_FORGEJO_KEY}}"
         - n8n:
             href: http://cwk.n8n/
             description: Workflow Automation
